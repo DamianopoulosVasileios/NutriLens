@@ -1,3 +1,16 @@
 <Solution>
-  <Project Path="NutriLens/NutriLens.csproj" />
+  <Folder Name="/Modules/" />
+  <Folder Name="/Modules/FoodCatalog/">
+    <Project Path="Modules/FoodCatalog/NutriLens.FoodCatalog.Application/NutriLens.FoodCatalog.Application.csproj" />
+    <Project Path="Modules/FoodCatalog/NutriLens.FoodCatalog.Domain/NutriLens.FoodCatalog.Domain.csproj" />
+    <Project Path="Modules/FoodCatalog/NutriLens.FoodCatalog.Infrastructure/NutriLens.FoodCatalog.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="ARCHITECTURE.md" />
+    <File Path="NutriLens Technical Architecture Infographic.png" />
+    <File Path="NutriLens_ Your Complete Nutrition Guide.png" />
+    <File Path="README.md" />
+    <File Path="ROADMAP.md" />
+  </Folder>
+  <Project Path="NutriLens/NutriLens.API.csproj" />
 </Solution>

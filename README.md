@@ -2,7 +2,7 @@
 
 **Personal nutrition intelligence — understand what you eat and discover what to eat next.**
 
-> Status: early development and architecture design. The features below describe the intended product, not an already operational service.
+> Status (9 December 2026): solution projects and references reported created; source exploration and catalog design in progress. No working feature or deployment has been verified. The features below describe the intended product, not an already operational service.
 
 ## Why NutriLens?
 
@@ -51,7 +51,7 @@ The initial audience is the general adult population in Europe. Specialized prof
 | Nutrient Encyclopedia | Explain nutrient functions and food sources | Later |
 | User Profiles & Food Preferences | Personalize by relevant profile information, likes and restrictions | Later |
 | Nutrition Requirements | Determine applicable dietary reference values | Later |
-| Nutrition Tracking & History | Record meals and show daily, weekly and monthly intake | Later |
+| Nutrition Tracking & History | Meal Builder, record meals and show daily, weekly and monthly intake | Later |
 | Nutrient Assessment | Compare recorded intake with reference values; surface uncertainty and upper limits | Later |
 | Recommendation Engine | Suggest suitable foods and explain why | Core product goal; later |
 | Supplement Tracking | Account for recorded supplement intake | Later |
@@ -71,11 +71,22 @@ The initial audience is the general adult population in Europe. Specialized prof
 - Optional future AI for food/photo recognition, label extraction and visible food quality; deterministic calculations and verified scientific data remain the core. No automatic claims about actual absorption or food safety.
 - Initial scope: general adults, moderate scientific detail. Advanced amino acid profiles, clinical features and athlete/dietitian tools are deferred. Web-first, not mobile-first.
 
+## Meal Builder — agreed product direction
+
+An eFood-style configuration experience, not a long list of every food variant. Search for a recognizable food, choose its preparation, and optionally select meaningful additional characteristics. For example, show Chicken once, then available cooking methods and a “with skin” checkbox. Toggling skin selects a different existing variant; it does not add a separate ingredient or invent a nutritional composition. A food such as banana with one variant needs no redundant questions.
+
+- Use short, curated, localized labels rather than provider names. Common options appear in a primary section; food-specific relevant options appear in an additional section. Show relevant but unavailable combinations disabled with an explanation that nutritional data are unavailable for that combination. Do not display unrelated options or create synthetic values.
+- Include only selected, useful variants of single foods in the MVP catalog, not every brand, preparation or composite dish. Retain the full external dataset separately so future expansion is possible. Preparation choices can be extended without hardcoded rules per category.
+- A meal can contain multiple independently selected foods/variants and quantities: e.g. chicken, potatoes and broccoli. Search additional foods by category or name. An extra ingredient such as oil is a separate item only if it is not already included in the selected variant's composition. Aggregate the same nutrient across the items after quantity and unit normalization.
+- Present the available estimated intake and reference-target coverage. Mark partially available results as incomplete; when all relevant values are unknown, show unavailable rather than a numeric zero or 0% coverage. Explain which nutrients lack data on demand. A missing value does not establish that the food contains the nutrient or that the user is deficient.
+
+Meal Builder is an agreed UX goal, not an implemented feature. Catalog selection and nutrient calculation precede the future tracking/meal workflow.
+
 ## Planned data sources
 
-Start with one food-composition source. Inspect the actual responses and terms before finalizing the import model.
+The Norwegian dataset is the intended first source, subject to reuse/access verification. Five provided JSON snapshots have been inspected; see ARCHITECTURE.md for findings and limits. Do not assume complete coverage of all desired vitamins or foods.
 
-- [Norwegian Food Composition Table API](https://www.matvaretabellen.no/en/api/) — first candidate.
+- [Norwegian Food Composition Table API](https://www.matvaretabellen.no/en/api/) — intended initial source, licensing pending.
 - [USDA FoodData Central API](https://fdc.nal.usda.gov/api-guide/) — alternative or later source.
 - [EFSA Dietary Reference Values](https://multimedia.efsa.europa.eu/drvs/index.htm) — candidate for European requirements.
 - [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api/) — future barcode/product integration.
@@ -96,11 +107,11 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for technical decisions and [ROADMAP.md](
 
 ## Development and running locally
 
-The initial solution is being designed. Exact build, database configuration, migrations and run instructions will be added after the first working slice. Do not expose unauthenticated write endpoints publicly.
+The developer reports the initial solution projects and references are created. Build/run, OpenAPI and initial commit have not been independently confirmed. Exact database configuration, migrations and run instructions will be added after the first working slice. Do not expose unauthenticated write endpoints publicly.
 
 ## Development philosophy
 
-This is also a software engineering learning project. Use small working iterations, direct code reviews and architecture challenges. The developer proposes solutions first, compares trade-offs and receives hints or recommendations when needed. Prefer a simple working implementation to speculative abstractions. Keep the Git history and these documents aligned with actual progress.
+This is also a software engineering learning project. Use small working iterations, direct code reviews and architecture challenges. The developer proposes solutions first, compares trade-offs and receives hints or recommendations when needed. Code submission is optional: the developer shares code when a review is desired, not at every checkpoint. Do not reopen agreed decisions without a concrete reason from implementation/testing. See the roadmap for the current challenge. Prefer a simple working implementation to speculative abstractions. Keep the Git history and these documents aligned with actual progress.
 
 Product mockups are concepts, not screenshots of a running product. No implementation or performance claim is made until verified.
 
