@@ -1,0 +1,6 @@
+@NutriLens_HostAddress = http://localhost:5066
+
+GET {{NutriLens_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
