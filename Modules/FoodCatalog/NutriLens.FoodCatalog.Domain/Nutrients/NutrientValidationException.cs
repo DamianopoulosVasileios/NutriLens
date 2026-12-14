@@ -7,9 +7,5 @@
         public IReadOnlyList<NutrientValidationError> Errors { get; } = Array.AsReadOnly(errors.ToArray());
     }
 
-    public sealed record NutrientValidationError(NutrientExceptionCodesWithDescriptions Data)
-    {
-        public string Code => Data.ToString();
-        public string Message => Data.GetDescription();
-    }
+    public sealed record NutrientValidationError(string Code, string Message);
 }

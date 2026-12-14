@@ -4,8 +4,7 @@ namespace NutriLens.FoodCatalog.Domain.Nutrients
 {
     public sealed class Nutrient
     {
-        public Nutrient() { }
-        public Nutrient(string code, string name, NutrientCategory category, NutrientUnit canonicalUnit)
+        private Nutrient(string code, string name, NutrientCategory category, NutrientUnit canonicalUnit)
         {
             Code = code;
             Name = name;
@@ -27,20 +26,20 @@ namespace NutriLens.FoodCatalog.Domain.Nutrients
         {
             var errors = new List<NutrientValidationError>();
             if (code.IsNullOrWhiteSpace())
-                errors.Add(new NutrientValidationError(NutrientExceptionCodesWithDescriptions.NUTRIENT_CODE_REQUIRED));
+                errors.Add(NutrientValidationErrorCode.CodeRequired);
             if (name.IsNullOrWhiteSpace())
-                errors.Add(new NutrientValidationError(NutrientExceptionCodesWithDescriptions.NUTRIENT_NAME_REQUIRED));
+                errors.Add(NutrientValidationErrorCode.NameRequired);
             if (!Enum.IsDefined(category) || category == NutrientCategory.Unspecified)
-                errors.Add(new NutrientValidationError(NutrientExceptionCodesWithDescriptions.NUTRIENT_CATEGORY_INVALID));
+                errors.Add(NutrientValidationErrorCode.CategoryInvalid);
             if (!Enum.IsDefined(canonicalUnit) || canonicalUnit == NutrientUnit.Unspecified)
-                errors.Add(new NutrientValidationError(NutrientExceptionCodesWithDescriptions.NUTRIENT_UNIT_INVALID));
+                errors.Add(NutrientValidationErrorCode.UnitInvalid);
 
             if (errors.Count > 0)
                 throw new NutrientValidationException(errors);
 
             return new Nutrient(
                 code.Trim().ToUpperInvariant(),
-                name.Trim().ToUpperInvariant(),
+                name.Trim(),
                 category,
                 canonicalUnit
             );
