@@ -12,5 +12,5 @@
     <File Path="README.md" />
     <File Path="ROADMAP.md" />
   </Folder>
-  <Project Path="NutriLens/NutriLens.API.csproj" />
+  <Project Path="NutriLens.API/NutriLens.API.csproj" />
 </Solution>
