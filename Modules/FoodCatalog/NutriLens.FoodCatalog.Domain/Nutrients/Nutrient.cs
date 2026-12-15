@@ -4,6 +4,10 @@ namespace NutriLens.FoodCatalog.Domain.Nutrients
 {
     public sealed class Nutrient
     {
+        public const int CodeMaxLength = 64;
+        public const int NameMaxLength = 200;
+        public const int CategoryMaxLength = 50;
+        public const int CanonicalUnitMaxLength = 50;
         private Nutrient(string code, string name, NutrientCategory category, NutrientUnit canonicalUnit)
         {
             Code = code;
@@ -33,6 +37,10 @@ namespace NutriLens.FoodCatalog.Domain.Nutrients
                 errors.Add(NutrientValidationErrorCode.CategoryInvalid);
             if (!Enum.IsDefined(canonicalUnit) || canonicalUnit == NutrientUnit.Unspecified)
                 errors.Add(NutrientValidationErrorCode.UnitInvalid);
+            if (code.Length > CodeMaxLength)
+                errors.Add(NutrientValidationErrorCode.CodeTooLong);
+            if (name.Length > NameMaxLength)
+                errors.Add(NutrientValidationErrorCode.NameTooLong);
 
             if (errors.Count > 0)
                 throw new NutrientValidationException(errors);

@@ -19,5 +19,13 @@ namespace NutriLens.FoodCatalog.Domain.Nutrients
         public static readonly NutrientValidationError UnitInvalid =
             new("NUTRIENT_UNIT_INVALID",
                 "Canonical unit must be a valid specified value.");
+
+        public static readonly NutrientValidationError CodeTooLong =
+            new("NUTRIENT_CODE_TOO_LONG",
+                "Code cannot exceed the maximum length.");
+
+        public static readonly NutrientValidationError NameTooLong =
+            new("NUTRIENT_NAME_TOO_LONG",
+                "Name cannot exceed the maximum length.");
     }
 }
