@@ -7,7 +7,7 @@
             builder.Services.AddHealthChecks()
                 .AddCheck<FoodCatalogReadinessCheck>(
                     "food_catalog_db",
-                    tags: new[] { Program.HealthCheckTagReady },
+                    tags: [Program.HealthCheckTagReady],
                     timeout: TimeSpan.FromSeconds(15));
         }
     }

@@ -28,26 +28,29 @@ namespace NutriLens.FoodCatalog.Domain.Nutrients
             NutrientCategory category,
             NutrientUnit canonicalUnit)
         {
+            var normalizedCode = (code ?? string.Empty).Trim().ToUpperInvariant();
+            var normalizedName = (name ?? string.Empty).Trim();
+
             var errors = new List<NutrientValidationError>();
-            if (code.IsNullOrWhiteSpace())
+            if (normalizedCode.IsNullOrWhiteSpace())
                 errors.Add(NutrientValidationErrorCode.CodeRequired);
-            if (name.IsNullOrWhiteSpace())
+            if (normalizedCode.Length > CodeMaxLength)
+                errors.Add(NutrientValidationErrorCode.CodeTooLong);
+            if (normalizedName.IsNullOrWhiteSpace())
                 errors.Add(NutrientValidationErrorCode.NameRequired);
+            if (normalizedName.Length > NameMaxLength)
+                errors.Add(NutrientValidationErrorCode.NameTooLong);
             if (!Enum.IsDefined(category) || category == NutrientCategory.Unspecified)
                 errors.Add(NutrientValidationErrorCode.CategoryInvalid);
             if (!Enum.IsDefined(canonicalUnit) || canonicalUnit == NutrientUnit.Unspecified)
                 errors.Add(NutrientValidationErrorCode.UnitInvalid);
-            if (code.Length > CodeMaxLength)
-                errors.Add(NutrientValidationErrorCode.CodeTooLong);
-            if (name.Length > NameMaxLength)
-                errors.Add(NutrientValidationErrorCode.NameTooLong);
 
             if (errors.Count > 0)
                 throw new NutrientValidationException(errors);
 
             return new Nutrient(
-                code.Trim().ToUpperInvariant(),
-                name.Trim(),
+                normalizedCode,
+                normalizedName,
                 category,
                 canonicalUnit
             );

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using NutriLens.FoodCatalog.Application.Nutrients.Contracts;
 using NutriLens.FoodCatalog.Infrastructure.Persistence;
 
 namespace NutriLens.FoodCatalog.Infrastructure
@@ -10,6 +11,10 @@ namespace NutriLens.FoodCatalog.Infrastructure
         {
             ArgumentNullException.ThrowIfNull(services);
             ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+
+            services.AddScoped<INutrientRepository, NutrientRepository>();
+
+            services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<FoodCatalogDbContext>());
 
             services.AddDbContext<FoodCatalogDbContext>(options =>
             {

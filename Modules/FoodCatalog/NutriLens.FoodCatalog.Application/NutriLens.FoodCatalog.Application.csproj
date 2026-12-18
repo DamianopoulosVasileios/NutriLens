@@ -10,8 +10,4 @@
     <ProjectReference Include="..\NutriLens.FoodCatalog.Domain\NutriLens.FoodCatalog.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Nutrients\" />
-  </ItemGroup>
-
 </Project>
