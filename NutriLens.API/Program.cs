@@ -4,6 +4,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
 using NutriLens.API.Endpoints;
+using NutriLens.FoodCatalog.Application;
 using NutriLens.FoodCatalog.Infrastructure;
 using NutriLens.FoodCatalog.Infrastructure.Persistence;
 using OpenTelemetry.Metrics;
@@ -60,7 +61,8 @@ public class Program
             ConfigureRequestLimits(builder);
             ConfigureHttpClients(builder);
 
-            DependencyInjection.ConfigureServices_Infrastructure(builder.Services, connectionString);
+            builder.Services.ConfigureServices_Infrastructure(connectionString);
+            builder.Services.ConfigureServices_Application();
 
             var app = builder.Build();
 

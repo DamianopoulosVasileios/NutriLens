@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Diagnostics.HealthChecks;
+using NutriLens.FoodCatalog.Application;
 
 namespace NutriLens.API.Endpoints
 {
@@ -33,6 +34,14 @@ namespace NutriLens.API.Endpoints
             .WithTags("Health")
             .Produces<string>(StatusCodes.Status200OK, "text/plain")
             .Produces<string>(StatusCodes.Status503ServiceUnavailable, "text/plain");
+
+            app.MapPost("/api/nutrients", async (
+                CancellationToken cancellationToken,
+                CreateNutrientHandler createNutrientHandler) =>
+            {
+                await createNutrientHandler.AddNutrient(cancellationToken);
+                return Results.Ok();
+            });
 
             //app.MapPost("/api/nutrients/import", ImportNutrientsAsync) //HANDLER'S NAME
             //    .RequireRateLimiting("nutrient-import");

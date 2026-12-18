@@ -7,7 +7,7 @@ namespace NutriLens.FoodCatalog.Infrastructure
 {
     public static class DependencyInjection
     {
-        public static void ConfigureServices_Infrastructure(IServiceCollection services, string connectionString)
+        public static void ConfigureServices_Infrastructure(this IServiceCollection services, string connectionString)
         {
             ArgumentNullException.ThrowIfNull(services);
             ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
