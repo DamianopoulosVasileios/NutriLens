@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NutriLens.FoodCatalog.Application;
+using static NutriLens.FoodCatalog.Application.CreateNutrientHandler;
 
 namespace NutriLens.API.Endpoints
 {
@@ -35,12 +36,28 @@ namespace NutriLens.API.Endpoints
             .Produces<string>(StatusCodes.Status200OK, "text/plain")
             .Produces<string>(StatusCodes.Status503ServiceUnavailable, "text/plain");
 
+            app.MapDelete("/api/nutrients", async (
+                CancellationToken cancellationToken,
+                CreateNutrientHandler createNutrientHandler) =>
+            {
+                var result = await createNutrientHandler.DeleteAllNutrients(cancellationToken);
+                return Results.Ok(result);
+            });
+
             app.MapPost("/api/nutrients", async (
                 CancellationToken cancellationToken,
                 CreateNutrientHandler createNutrientHandler) =>
             {
-                await createNutrientHandler.AddNutrient(cancellationToken);
-                return Results.Ok();
+                var result = await createNutrientHandler.AddNutrient(cancellationToken);
+                return HandleResults(result);
+            });
+
+            app.MapGet("/api/nutrients", async (
+                CancellationToken cancellationToken,
+                CreateNutrientHandler createNutrientHandler) =>
+            {
+                var result = await createNutrientHandler.GetbyId(cancellationToken);
+                return Results.Ok(result);
             });
 
             //app.MapPost("/api/nutrients/import", ImportNutrientsAsync) //HANDLER'S NAME
@@ -48,6 +65,37 @@ namespace NutriLens.API.Endpoints
 
             //app.MapGet("/api/nutrients", GetNutrientsAsync)
             //    .WithRequestTimeout("nutrient-read");
+
+        }
+
+        private static IResult HandleResults(CreateNutrientResult result)
+        {
+            return result switch
+            {
+                NutrientCreated created => Results.Created(
+                    $"/api/nutrients/{created.Id}",
+                    new
+                    {
+                        created.Id
+                    }),
+
+                InvalidNutrientInput invalid => Results.Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Nutrient validation failed.",
+                    extensions: new Dictionary<string, object?>
+                    {
+                        ["code"] = invalid.Code,
+                        ["errors"] = invalid.Errors
+                    }),
+
+                DuplicateNutrientCode duplicate => Results.Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "A nutrient with the same code already exists.",
+                    extensions: new Dictionary<string, object?>
+                    {
+                        ["code"] = duplicate.Code
+                    })
+            };
         }
     }
 }

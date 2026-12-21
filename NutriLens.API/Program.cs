@@ -290,15 +290,6 @@ public class Program
         app.UseSerilogRequestLogging(options =>
         {
             options.GetLevel = GetRequestLogLevel;
-
-            options.EnrichDiagnosticContext =
-                (diagnosticContext, httpContext) =>
-                {
-                    diagnosticContext.Set(
-                        IdForTracing,
-                        Activity.Current?.TraceId.ToString()
-                        ?? httpContext.TraceIdentifier);
-                };
         });
 
         app.UseExceptionHandler();

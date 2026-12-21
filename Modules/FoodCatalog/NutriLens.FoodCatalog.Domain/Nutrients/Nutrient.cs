@@ -33,17 +33,17 @@ namespace NutriLens.FoodCatalog.Domain.Nutrients
 
             var errors = new List<NutrientValidationError>();
             if (normalizedCode.IsNullOrWhiteSpace())
-                errors.Add(NutrientValidationErrorCode.CodeRequired);
+                errors.Add(NutrientValidationError.CodeRequired);
             if (normalizedCode.Length > CodeMaxLength)
-                errors.Add(NutrientValidationErrorCode.CodeTooLong);
+                errors.Add(NutrientValidationError.CodeTooLong);
             if (normalizedName.IsNullOrWhiteSpace())
-                errors.Add(NutrientValidationErrorCode.NameRequired);
+                errors.Add(NutrientValidationError.NameRequired);
             if (normalizedName.Length > NameMaxLength)
-                errors.Add(NutrientValidationErrorCode.NameTooLong);
+                errors.Add(NutrientValidationError.NameTooLong);
             if (!Enum.IsDefined(category) || category == NutrientCategory.Unspecified)
-                errors.Add(NutrientValidationErrorCode.CategoryInvalid);
+                errors.Add(NutrientValidationError.CategoryInvalid);
             if (!Enum.IsDefined(canonicalUnit) || canonicalUnit == NutrientUnit.Unspecified)
-                errors.Add(NutrientValidationErrorCode.UnitInvalid);
+                errors.Add(NutrientValidationError.UnitInvalid);
 
             if (errors.Count > 0)
                 throw new NutrientValidationException(errors);

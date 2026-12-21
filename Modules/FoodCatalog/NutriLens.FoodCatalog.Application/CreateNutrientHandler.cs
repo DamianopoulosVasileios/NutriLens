@@ -1,4 +1,5 @@
-﻿using NutriLens.FoodCatalog.Application.Nutrients.Contracts;
+﻿using NutriLens.FoodCatalog.Application.Nutrients;
+using NutriLens.FoodCatalog.Application.Nutrients.Contracts;
 using NutriLens.FoodCatalog.Domain.Nutrients;
 using System;
 using System.Collections.Generic;
@@ -19,11 +20,50 @@ namespace NutriLens.FoodCatalog.Application
         //    _repository.Add(nutrient);
         //    await _unitOfWork.SaveChangesAsync(cancellationToken);
         //}
-        public async Task AddNutrient(CancellationToken cancellationToken)
+
+        //TODO only for testing
+        public async Task<long> DeleteAllNutrients(CancellationToken cancellationToken)
         {
-            var nutrient = Domain.Nutrients.Nutrient.Create(" vitamin_c ", " Vitamin C ", NutrientCategory.Vitamin, NutrientUnit.Milligram);
-            _repository.Add(nutrient);
-            var result = await _unitOfWork.SaveChangesAsync(cancellationToken);
+            _repository.DeleteAll();
+            return await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task<CreateNutrientResult> AddNutrient(CancellationToken cancellationToken)
+        {
+            try
+            {
+                var nutrient = Nutrient.Create(" vitamin_d ", " Vitamin D ", NutrientCategory.Vitamin, NutrientUnit.Milligram);
+                _repository.Add(nutrient);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+                if (nutrient.Id == 0)
+                    throw new InvalidOperationException("The saved nutrient has no generated ID.");
+
+                return new NutrientCreated(nutrient.Id);
+            }
+            catch (NutrientValidationException data)
+            {
+                return new InvalidNutrientInput(NutrientValidationException.Code, data.Errors);
+            }
+            catch (DuplicateNutrientCodeException)
+            {
+                //TODO: Log the exception details here if needed
+                return new DuplicateNutrientCode(DuplicateNutrientCodeException.Code);
+            }
+        }
+
+        public sealed record NutrientCreated(long Id);
+
+        public sealed record InvalidNutrientInput(string Code, IReadOnlyList<NutrientValidationError> Errors);
+
+        public sealed record DuplicateNutrientCode(string Code);
+        //TODO move results
+        public readonly union CreateNutrientResult(NutrientCreated, InvalidNutrientInput, DuplicateNutrientCode);
+
+        public async Task<Nutrient> GetbyId(CancellationToken cancellationToken)
+        {
+            var nutrient = await _repository.GetbyId(Guid.Parse("12345678-1234-1234-1234-123456789012"));
+            return nutrient;
         }
     }
 }
