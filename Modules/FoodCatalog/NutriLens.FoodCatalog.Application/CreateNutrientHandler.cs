@@ -53,17 +53,19 @@ namespace NutriLens.FoodCatalog.Application
         }
 
         public sealed record NutrientCreated(long Id);
-
         public sealed record InvalidNutrientInput(string Code, IReadOnlyList<NutrientValidationError> Errors);
-
         public sealed record DuplicateNutrientCode(string Code);
         //TODO move results
         public readonly union CreateNutrientResult(NutrientCreated, InvalidNutrientInput, DuplicateNutrientCode);
 
-        public async Task<Nutrient> GetbyId(CancellationToken cancellationToken)
+        public sealed record NutrientNotFound(string Code = "NUTRIENT_NOT_FOUND");
+
+        public readonly union GetNutrientResult(Nutrient, NutrientNotFound);
+
+        public async Task<GetNutrientResult> GetbyId(long id, CancellationToken cancellationToken)
         {
-            var nutrient = await _repository.GetbyId(Guid.Parse("12345678-1234-1234-1234-123456789012"));
-            return nutrient;
+            var nutrient = await _repository.GetbyId(id, cancellationToken);
+            return nutrient ?? new GetNutrientResult(new NutrientNotFound());
         }
     }
 }

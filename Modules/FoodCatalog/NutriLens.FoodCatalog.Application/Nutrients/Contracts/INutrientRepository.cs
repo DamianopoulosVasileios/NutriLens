@@ -6,6 +6,6 @@ namespace NutriLens.FoodCatalog.Application.Nutrients.Contracts
     {
         void Add(Nutrient nutrient);
         void DeleteAll();
-        Task<Nutrient> GetbyId(Guid id);
+        Task<Nutrient?> GetbyId(long id, CancellationToken cancellationToken);
     }
 }

@@ -1,5 +1,8 @@
 ﻿using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NutriLens.FoodCatalog.Application;
+using NutriLens.FoodCatalog.Domain.Nutrients;
+using NutriLens.FoodCatalog.Infrastructure.Integrations.Matvaretabellen;
+using static NutriLens.API.Program;
 using static NutriLens.FoodCatalog.Application.CreateNutrientHandler;
 
 namespace NutriLens.API.Endpoints
@@ -52,16 +55,28 @@ namespace NutriLens.API.Endpoints
                 return HandleResults(result);
             });
 
-            app.MapGet("/api/nutrients", async (
+            app.MapGet("/api/nutrients/{id:long}", async (
+                long id,
                 CancellationToken cancellationToken,
                 CreateNutrientHandler createNutrientHandler) =>
             {
-                var result = await createNutrientHandler.GetbyId(cancellationToken);
-                return Results.Ok(result);
+                var result = await createNutrientHandler.GetbyId(id, cancellationToken);
+                return HandleResults(result);
             });
 
-            //app.MapPost("/api/nutrients/import", ImportNutrientsAsync) //HANDLER'S NAME
-            //    .RequireRateLimiting("nutrient-import");
+            app.MapPost("GetDataFromExternalApi", async (
+                FoodDataProviderClient client,
+                CancellationToken cancellationToken
+                ) =>
+            {
+                var result1 = await client.GetNutrientsAsync(cancellationToken);
+                var result2 = await client.GetFoodGroupsAsync(cancellationToken);
+                var result3 = await client.GetFoodsAsync(cancellationToken);
+                var result4 = await client.GetLangualAsync(cancellationToken);
+                var result5 = await client.GetSourcesAsync(cancellationToken);
+            }
+            )
+            .RequireRateLimiting("nutrient-import");
 
             //app.MapGet("/api/nutrients", GetNutrientsAsync)
             //    .WithRequestTimeout("nutrient-read");
@@ -95,6 +110,21 @@ namespace NutriLens.API.Endpoints
                     {
                         ["code"] = duplicate.Code
                     })
+            };
+        }
+        private static IResult HandleResults(GetNutrientResult result)
+        {
+            return result switch
+            {
+                Nutrient nutrient => Results.Ok(new
+                {
+                    nutrient.Id,
+                    nutrient.Code,
+                    nutrient.Name,
+                    Category = nutrient.Category.ToString(),
+                    CanonicalUnit = nutrient.CanonicalUnit.ToString()
+                }),
+                NutrientNotFound _ => Results.NotFound(result.Value)
             };
         }
     }

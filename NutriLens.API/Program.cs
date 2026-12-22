@@ -14,6 +14,7 @@ using Polly;
 using Serilog;
 using Serilog.Events;
 using System.Diagnostics;
+using System.Text.Json;
 using static NutriLens.API.GlobalExceptionHandler;
 
 namespace NutriLens.API;
@@ -59,7 +60,6 @@ public class Program
 
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
             ConfigureRequestLimits(builder);
-            ConfigureHttpClients(builder);
 
             builder.Services.ConfigureServices_Infrastructure(connectionString);
             builder.Services.ConfigureServices_Application();
@@ -201,39 +201,6 @@ public class Program
         });
     }
 
-    private static void ConfigureHttpClients(WebApplicationBuilder builder)
-    {
-        builder.Services
-            .AddHttpClient("FoodDataProvider", client =>
-            {
-                var baseUrl = builder.Configuration["ExternalApis:FoodDataProvider:BaseUrl"]
-                    ?? throw new InvalidOperationException(
-                        "FoodDataProvider base URL is missing.");
-
-                client.BaseAddress = new Uri(baseUrl, UriKind.Absolute);
-            })
-            .UseSocketsHttpHandler((handler, _) =>
-            {
-                handler.PooledConnectionLifetime = TimeSpan.FromMinutes(2);
-            })
-            .SetHandlerLifetime(Timeout.InfiniteTimeSpan)
-            .AddStandardResilienceHandler(options =>
-            {
-                options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(3);
-                options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(30);
-
-                options.Retry.MaxRetryAttempts = 2;
-                options.Retry.Delay = TimeSpan.FromMilliseconds(300);
-                options.Retry.BackoffType = DelayBackoffType.Exponential;
-                options.Retry.UseJitter = true;
-                options.Retry.DisableForUnsafeHttpMethods();
-
-                options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(30);
-                options.CircuitBreaker.MinimumThroughput = 10;
-                options.CircuitBreaker.FailureRatio = 0.50;
-                options.CircuitBreaker.BreakDuration = TimeSpan.FromSeconds(20);
-            });
-    }
     #endregion
 
     #region After Build Configuration - Methods

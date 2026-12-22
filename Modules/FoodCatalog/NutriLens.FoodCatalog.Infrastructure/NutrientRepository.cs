@@ -25,9 +25,9 @@ namespace NutriLens.FoodCatalog.Infrastructure
             });
         }
 
-        public async Task<Nutrient> GetbyId(Guid id)
+        public async Task<Nutrient?> GetbyId(long id, CancellationToken cancellationToken)
         {
-            return await _dbContext.Nutrients.FindAsync(id);
+            return await _dbContext.Nutrients.FindAsync([id], cancellationToken: cancellationToken);
         }
     }
 }
