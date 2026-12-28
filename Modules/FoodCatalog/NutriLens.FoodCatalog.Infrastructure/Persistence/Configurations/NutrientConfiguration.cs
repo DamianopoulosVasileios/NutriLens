@@ -45,6 +45,10 @@ namespace NutriLens.FoodCatalog.Infrastructure.Persistence.Configurations
                 .HasConversion<string>()
                 .HasMaxLength(Nutrient.CanonicalUnitMaxLength);
 
+            //shadow property for concurrency token
+            builder.Property<byte[]>("RowVersion")
+                .IsRowVersion()
+                .IsRequired();
         }
     }
 }

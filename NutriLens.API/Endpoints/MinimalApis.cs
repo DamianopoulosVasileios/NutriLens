@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NutriLens.FoodCatalog.Application;
+using NutriLens.FoodCatalog.Application.Nutrients.Contracts;
 using NutriLens.FoodCatalog.Domain.Nutrients;
 using NutriLens.FoodCatalog.Infrastructure.Integrations.Matvaretabellen;
 using static NutriLens.API.Program;
@@ -66,10 +67,13 @@ namespace NutriLens.API.Endpoints
 
             app.MapPost("GetDataFromExternalApi", async (
                 FoodDataProviderClient client,
+                INutrientRepository nutrientRepository,
                 CancellationToken cancellationToken
                 ) =>
             {
                 var result1 = await client.GetNutrientsAsync(cancellationToken);
+                var ex1 = Nutrient.Create("", "", NutrientCategory.Unspecified, NutrientUnit.Unspecified); // Nutrient.Create(result1.Nutrients[0].Code, .Nutrients[0].Name, result1.Nutrients[0].Category, result1.Nutrients[0].CanonicalUnit);
+                nutrientRepository.Upsert(ex1, cancellationToken);
                 var result2 = await client.GetFoodGroupsAsync(cancellationToken);
                 var result3 = await client.GetFoodsAsync(cancellationToken);
                 var result4 = await client.GetLangualAsync(cancellationToken);
